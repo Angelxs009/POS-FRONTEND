@@ -17,10 +17,39 @@ export const CarritoTable: React.FC<CarritoTableProps> = ({ carrito, onUpdate })
 
   if (!carrito || carrito.carrito_detalle.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-sm p-8 text-center">
-        <ShoppingCart className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-        <p className="text-gray-500">El carrito está vacío</p>
-        <p className="text-sm text-gray-400 mt-2">Escanea o busca productos para agregar</p>
+      <div className="space-y-2">
+        <div className="border border-gray-300 rounded overflow-hidden">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="bg-gray-100 border-b border-gray-300">
+                <th className="text-left p-1.5 font-semibold">Producto</th>
+                <th className="text-center p-1.5 font-semibold">Cant</th>
+                <th className="text-right p-1.5 font-semibold">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colSpan={3} className="p-4 text-center text-gray-500 italic text-xs">
+                  ( Carrito vacío )
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="border border-gray-300 rounded p-2 space-y-1 text-xs">
+          <div className="flex justify-between">
+            <span>Subtotal:</span>
+            <span>$0.00</span>
+          </div>
+          <div className="flex justify-between">
+            <span>IVA (15%):</span>
+            <span>$0.00</span>
+          </div>
+          <div className="flex justify-between font-bold border-t border-gray-300 pt-1">
+            <span>TOTAL:</span>
+            <span>$0.00</span>
+          </div>
+        </div>
       </div>
     );
   }
@@ -67,82 +96,46 @@ export const CarritoTable: React.FC<CarritoTableProps> = ({ carrito, onUpdate })
   const valorIVA = carrito.subtotal * IVA_RATE;
 
   return (
-    <div className="bg-white rounded-lg shadow-sm overflow-hidden">
-      <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-          <ShoppingCart className="w-5 h-5" />
-          Carrito de Compras
-        </h2>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Producto
-              </th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                Precio
-              </th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                Cantidad
-              </th>
-              <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">
-                Subtotal
-              </th>
-              <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                Acciones
-              </th>
+    <div className="space-y-2">
+      <div className="border border-gray-300 rounded overflow-hidden">
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="bg-gray-100 border-b border-gray-300">
+              <th className="text-left p-1.5 font-semibold">Producto</th>
+              <th className="text-center p-1.5 font-semibold">Cant</th>
+              <th className="text-right p-1.5 font-semibold">Subtotal</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200">
+          <tbody>
             {carrito.carrito_detalle.map((item) => (
-              <tr key={item.id_producto} className="hover:bg-gray-50">
-                <td className="px-6 py-4">
-                  <div>
-                    <p className="font-medium text-gray-900">
-                      {item.producto?.descripcion || item.id_producto}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      {item.producto?.marca?.nombre}
-                    </p>
-                  </div>
+              <tr key={item.id_producto} className="border-b border-gray-200 hover:bg-gray-50">
+                <td className="p-1.5">
+                  {item.producto?.descripcion || item.id_producto}
+                  {item.producto?.marca?.nombre && (
+                    <span className="text-[10px] text-gray-500 block">{item.producto.marca.nombre}</span>
+                  )}
                 </td>
-                <td className="px-6 py-4 text-right text-gray-900">
-                  {formatCurrency(item.precio_unitario)}
-                </td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center justify-center gap-2">
+                <td className="p-1.5 text-center">
+                  <div className="flex items-center justify-center gap-1">
                     <button
                       onClick={() => handleUpdateCantidad(item.id_producto, item.cantidad - 1)}
                       disabled={updating === item.id_producto || item.cantidad <= 1}
-                      className="p-1 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-50"
+                      className="w-5 h-5 text-gray-600 hover:bg-gray-200 rounded disabled:opacity-30"
                     >
-                      <Minus className="w-4 h-4" />
+                      −
                     </button>
-                    <span className="w-12 text-center font-medium">{item.cantidad}</span>
+                    <span className="w-8 text-center">{item.cantidad}</span>
                     <button
                       onClick={() => handleUpdateCantidad(item.id_producto, item.cantidad + 1)}
                       disabled={updating === item.id_producto}
-                      className="p-1 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-50"
+                      className="w-5 h-5 text-gray-600 hover:bg-gray-200 rounded"
                     >
-                      <Plus className="w-4 h-4" />
+                      +
                     </button>
                   </div>
                 </td>
-                <td className="px-6 py-4 text-right font-semibold text-gray-900">
+                <td className="p-1.5 text-right font-semibold">
                   {formatCurrency(item.subtotal)}
-                </td>
-                <td className="px-6 py-4 text-center">
-                  <button
-                    onClick={() => handleEliminar(item.id_producto)}
-                    disabled={updating === item.id_producto}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded disabled:opacity-50"
-                    title="Eliminar producto"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </td>
               </tr>
             ))}
@@ -150,18 +143,18 @@ export const CarritoTable: React.FC<CarritoTableProps> = ({ carrito, onUpdate })
         </table>
       </div>
 
-      <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 space-y-2">
-        <div className="flex justify-between text-sm">
-          <span className="text-gray-600">Subtotal:</span>
+      <div className="border border-gray-300 rounded p-2 space-y-1 text-xs">
+        <div className="flex justify-between">
+          <span>Subtotal:</span>
           <span className="font-medium">{formatCurrency(carrito.subtotal)}</span>
         </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-gray-600">IVA ({(IVA_RATE * 100).toFixed(0)}%):</span>
+        <div className="flex justify-between">
+          <span>IVA ({(IVA_RATE * 100).toFixed(0)}%):</span>
           <span className="font-medium">{formatCurrency(valorIVA)}</span>
         </div>
-        <div className="flex justify-between text-lg font-bold pt-2 border-t border-gray-300">
+        <div className="flex justify-between font-bold border-t border-gray-300 pt-1 text-sm">
           <span>TOTAL:</span>
-          <span className="text-primary-600">{formatCurrency(carrito.total)}</span>
+          <span>{formatCurrency(carrito.total)}</span>
         </div>
       </div>
     </div>

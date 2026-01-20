@@ -288,103 +288,87 @@ export const POSPage: React.FC = () => {
         )}
 
         {activeTab === 'venta' && (
-          <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
-            {/* Columna izquierda - 2/5 */}
-            <div className="xl:col-span-2 space-y-4">
-              {/* Mini steps indicator */}
-              <div className="bg-white rounded-lg shadow-sm p-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-md ${
-                    ventaStep === 'cliente' ? 'bg-primary-100 text-primary-700 font-medium' : 'text-gray-500'
-                  }`}>
-                    <User className="w-4 h-4" />
-                    <span>1. Cliente</span>
-                  </div>
-                  <div className="h-px flex-1 bg-gray-200"></div>
-                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-md ${
-                    ventaStep === 'productos' ? 'bg-primary-100 text-primary-700 font-medium' : 'text-gray-500'
-                  }`}>
-                    <Box className="w-4 h-4" />
-                    <span>2. Productos</span>
-                  </div>
-                  <div className="h-px flex-1 bg-gray-200"></div>
-                  <div className={`flex items-center gap-2 px-3 py-1.5 rounded-md ${
-                    ventaStep === 'pago' ? 'bg-primary-100 text-primary-700 font-medium' : 'text-gray-500'
-                  }`}>
-                    <CreditCard className="w-4 h-4" />
-                    <span>3. Pago</span>
+          <div className="space-y-3">
+            {/* CLIENTE - Sección superior compacta */}
+            <div className="bg-white border border-gray-300 rounded p-3">
+              <div className="text-xs font-bold text-gray-700 mb-2 uppercase">📋 CLIENTE</div>
+              <ClienteSearch
+                onClienteSelected={handleClienteSelected}
+                onOpenCreateModal={() => setShowClienteForm(true)}
+              />
+              {currentCliente && (
+                <div className="mt-2 pt-2 border-t border-gray-200 text-sm">
+                  <div className="flex gap-4">
+                    <div>
+                      <span className="text-gray-600">Nombre:</span>{' '}
+                      <span className="font-semibold">
+                        {getFullName(currentCliente.nombre1, currentCliente.nombre2, currentCliente.apellido1, currentCliente.apellido2)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-600">Teléfono:</span>{' '}
+                      <span className="font-semibold">{currentCliente.telefono || 'N/A'}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              {ventaStep === 'cliente' && (
-                <ClienteSearch
-                  onClienteSelected={handleClienteSelected}
-                  onOpenCreateModal={() => setShowClienteForm(true)}
-                />
-              )}
-
-              {ventaStep === 'productos' && currentCliente && (
-                <>
-                  <div className="bg-gradient-to-r from-primary-50 to-accent-50 rounded-lg shadow-sm p-4 border-l-4 border-primary-500">
-                    <p className="text-xs text-gray-600 mb-1">Cliente seleccionado:</p>
-                    <p className="font-bold text-gray-900 text-lg">
-                      {getFullName(currentCliente.nombre1, currentCliente.nombre2, currentCliente.apellido1, currentCliente.apellido2)}
-                    </p>
-                    <p className="text-sm text-gray-600">CI/RUC: {currentCliente.ruc_cedula}</p>
-                  </div>
-                  <ProductoSearch onProductoSelected={handleProductoSelected} />
-                </>
-              )}
-
-              {ventaStep === 'pago' && (
-                <MetodoPagoSelector
-                  onMetodoSelected={setSelectedMetodoPago}
-                  selectedId={selectedMetodoPago?.id_metodo_pago}
-                />
               )}
             </div>
 
-            {/* Columna derecha - Carrito - 3/5 (más grande) */}
-            <div className="xl:col-span-3 space-y-4">
-              {currentCarrito && (
-                <>
-                  <CarritoTable
-                    carrito={currentCarrito}
-                    onUpdate={setCurrentCarrito}
-                  />
+            {/* PRODUCTOS y CARRITO - Lado a lado */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {/* PRODUCTOS */}
+              <div className="bg-white border border-gray-300 rounded p-3">
+                <div className="text-xs font-bold text-gray-700 mb-2 uppercase">📦 PRODUCTOS</div>
+                <ProductoSearch onProductoSelected={handleProductoSelected} />
+              </div>
 
-                  {currentCarrito.carrito_detalle.length > 0 && (
-                    <div className="space-y-2">
-                      {ventaStep === 'productos' && (
+              {/* CARRITO */}
+              <div className="bg-white border border-gray-300 rounded p-3">
+                <div className="text-xs font-bold text-gray-700 mb-2 uppercase">🛒 CARRITO</div>
+                {currentCarrito && (
+                  <>
+                    <CarritoTable
+                      carrito={currentCarrito}
+                      onUpdate={setCurrentCarrito}
+                    />
+
+                    {currentCarrito.carrito_detalle.length > 0 && (
+                      <div className="mt-3 space-y-2">
+                        {ventaStep === 'pago' ? (
+                          <>
+                            <MetodoPagoSelector
+                              onMetodoSelected={setSelectedMetodoPago}
+                              selectedId={selectedMetodoPago?.id_metodo_pago}
+                            />
+                            {selectedMetodoPago && (
+                              <button
+                                onClick={handleFinalizarVenta}
+                                disabled={processing}
+                                className="w-full px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 font-semibold disabled:opacity-50"
+                              >
+                                {processing ? 'Procesando...' : '✓ FINALIZAR VENTA'}
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <button
+                            onClick={() => setVentaStep('pago')}
+                            className="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 font-semibold"
+                          >
+                            CONTINUAR A PAGO →
+                          </button>
+                        )}
                         <button
-                          onClick={() => setVentaStep('pago')}
-                          className="w-full px-6 py-4 bg-gradient-to-r from-emerald-600 via-emerald-700 to-emerald-800 text-white rounded-lg hover:from-emerald-700 hover:to-emerald-900 font-black text-lg shadow-xl hover:shadow-2xl transition-all transform hover:scale-105 border-2 border-emerald-500"
+                          onClick={handleNuevaVenta}
+                          className="w-full px-3 py-1.5 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-sm"
                         >
-                          💳 CONTINUAR A PAGO →
+                          Cancelar Venta
                         </button>
-                      )}
-
-                      {ventaStep === 'pago' && selectedMetodoPago && (
-                        <button
-                          onClick={handleFinalizarVenta}
-                          disabled={processing}
-                          className="w-full px-6 py-4 bg-gradient-to-r from-green-600 via-green-700 to-green-800 text-white rounded-lg hover:from-green-700 hover:to-green-900 font-black text-lg shadow-xl hover:shadow-2xl transition-all transform hover:scale-105 disabled:opacity-50 disabled:transform-none border-2 border-green-500"
-                        >
-                          {processing ? '⏳ Procesando...' : '✅ FINALIZAR VENTA'}
-                        </button>
-                      )}
-
-                      <button
-                        onClick={handleNuevaVenta}
-                        className="w-full px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium transition-colors"
-                      >
-                        ✕ Cancelar Venta
-                      </button>
-                    </div>
-                  )}
-                </>
-              )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           </div>
         )}
